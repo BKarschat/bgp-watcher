@@ -1,0 +1,24 @@
+# BGP Watcher – Standardkonfiguration
+
+[database]
+path = "bgpwatcher.db"
+
+[collector]
+interval_secs = 300      # Abfrageintervall in Sekunden
+max_asns_per_country = 50
+
+[web]
+listen = "0.0.0.0:8080"
+static_dir = "web/static"
+
+[scopes]
+# Beispiel: Land-Scope für Iran
+[[scopes.items]]
+kind    = "country"
+value   = "IR"
+label   = "Iran"
+
+[[scopes.items]]
+kind    = "asn"
+value   = "31549"
+label   = "ASIS-AS (Beispiel)"

@@ -1,0 +1,20 @@
+[package]
+name    = "bgp-watcher-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "bgpw"
+path = "src/main.rs"
+
+[dependencies]
+bgp-watcher-core = { path = "../bgp-watcher-core" }
+tokio     = { workspace = true }
+serde     = { workspace = true }
+serde_json = { workspace = true }
+anyhow    = { workspace = true }
+clap      = { workspace = true }
+tracing   = { workspace = true }
+tracing-subscriber = { workspace = true }
+chrono    = { workspace = true }
+sqlx      = { workspace = true }
