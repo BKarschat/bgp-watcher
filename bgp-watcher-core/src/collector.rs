@@ -1,15 +1,15 @@
 //! Hintergrund-Collector: läuft in regelmäßigen Intervallen und speichert Snapshots + Deltas
 
-use crate::{bgp, db, models::{Baseline, Scope}};
+use crate::{bgp, db, models::Scope};
 use anyhow::Result;
 use sqlx::sqlite::SqlitePool;
 use std::time::Duration;
 use tracing::{info, warn};
 
 pub struct CollectorConfig {
-    pub scope:       Scope,
-    pub interval:    Duration,
-    pub db_pool:     SqlitePool,
+    pub scope: Scope,
+    pub interval: Duration,
+    pub db_pool: SqlitePool,
     pub baseline_id: i64,
 }
 

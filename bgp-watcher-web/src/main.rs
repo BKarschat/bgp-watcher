@@ -11,14 +11,15 @@ use anyhow::Result;
 use axum::{
     extract::{Path, State, WebSocketUpgrade},
     response::{IntoResponse, Json},
-    routing::{get, post},
+    routing::get,
     Router,
 };
 use bgp_watcher_core::{bgp, db, models::Scope};
 use serde::Deserialize;
 use sqlx::sqlite::SqlitePoolOptions;
 use std::{net::SocketAddr, sync::Arc};
-use tower_http::{cors::CorsLayer, fs::ServeDir};
+use tower_http::cors::CorsLayer;
+use tower_http::services::ServeDir;
 use tracing::info;
 use tracing_subscriber::EnvFilter;
 
@@ -39,21 +40,22 @@ async fn main() -> Result<()> {
         .await?;
     db::init(&pool).await?;
 
-    let state = AppState { pool: Arc::new(pool) };
+    let state = AppState {
+        pool: Arc::new(pool),
+    };
 
     let app = Router::new()
-        .route("/api/baselines",          get(list_baselines).post(create_baseline))
+        .route("/api/baselines", get(list_baselines).post(create_baseline))
         .route("/api/delta/:baseline_id", get(get_delta))
-        .route("/ws",                     get(ws_handler))
+        .route("/ws", get(ws_handler))
         .nest_service("/", ServeDir::new("web/static"))
         .layer(CorsLayer::permissive())
         .with_state(state);
 
     let addr: SocketAddr = "0.0.0.0:8080".parse()?;
     info!("Web-Server gestartet auf http://{}", addr);
-    axum::Server::bind(&addr)
-        .serve(app.into_make_service())
-        .await?;
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    axum::serve(listener, app).await?;
     Ok(())
 }
 
@@ -71,9 +73,9 @@ async fn list_baselines(State(s): State<AppState>) -> impl IntoResponse {
 
 #[derive(Deserialize)]
 struct CreateBaselineReq {
-    label:   String,
+    label: String,
     country: Option<String>,
-    asn:     Option<u32>,
+    asn: Option<u32>,
 }
 
 async fn create_baseline(
@@ -85,7 +87,11 @@ async fn create_baseline(
     } else if let Some(asn) = req.asn {
         Scope::Asn(asn)
     } else {
-        return (axum::http::StatusCode::BAD_REQUEST, "country oder asn erforderlich").into_response();
+        return (
+            axum::http::StatusCode::BAD_REQUEST,
+            "country oder asn erforderlich",
+        )
+            .into_response();
     };
 
     match bgp::fetch_prefixes(&scope).await {
@@ -98,18 +104,19 @@ async fn create_baseline(
                 prefixes,
             };
             match db::save_baseline(&s.pool, &baseline).await {
-                Ok(id) => Json(serde_json::json!({ "id": id, "status": "created" })).into_response(),
-                Err(e) => (axum::http::StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+                Ok(id) => {
+                    Json(serde_json::json!({ "id": id, "status": "created" })).into_response()
+                }
+                Err(e) => {
+                    (axum::http::StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response()
+                }
             }
         }
         Err(e) => (axum::http::StatusCode::BAD_GATEWAY, e.to_string()).into_response(),
     }
 }
 
-async fn get_delta(
-    State(s): State<AppState>,
-    Path(baseline_id): Path<i64>,
-) -> impl IntoResponse {
+async fn get_delta(State(s): State<AppState>, Path(baseline_id): Path<i64>) -> impl IntoResponse {
     // Scope aus DB laden – hier vereinfacht als IR
     let scope = Scope::Country("IR".to_string());
     match bgp::fetch_prefixes(&scope).await {
@@ -121,17 +128,16 @@ async fn get_delta(
     }
 }
 
-async fn ws_handler(
-    ws: WebSocketUpgrade,
-    State(_s): State<AppState>,
-) -> impl IntoResponse {
+async fn ws_handler(ws: WebSocketUpgrade, State(_s): State<AppState>) -> impl IntoResponse {
     ws.on_upgrade(|mut socket| async move {
         use axum::extract::ws::Message;
         // Live-Updates: alle 60s neues Delta senden
         loop {
             tokio::time::sleep(std::time::Duration::from_secs(60)).await;
             let msg = serde_json::json!({ "type": "ping", "ts": chrono::Utc::now().to_rfc3339() });
-            if socket.send(Message::Text(msg.to_string())).await.is_err() { break; }
+            if socket.send(Message::Text(msg.to_string())).await.is_err() {
+                break;
+            }
         }
     })
 }

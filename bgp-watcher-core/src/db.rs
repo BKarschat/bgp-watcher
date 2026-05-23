@@ -1,6 +1,6 @@
 //! SQLite-Persistenzschicht für Baselines, Snapshots und Deltas
 
-use crate::models::{Baseline, Delta, Scope};
+use crate::models::{Baseline, Delta};
 use anyhow::Result;
 use sqlx::{sqlite::SqlitePool, Row};
 
@@ -35,19 +35,18 @@ pub async fn init(pool: &SqlitePool) -> Result<()> {
 }
 
 pub async fn save_baseline(pool: &SqlitePool, baseline: &Baseline) -> Result<i64> {
-    let scope_json  = serde_json::to_string(&baseline.scope)?;
-    let data_json   = serde_json::to_string(&baseline.prefixes)?;
+    let scope_json = serde_json::to_string(&baseline.scope)?;
+    let data_json = serde_json::to_string(&baseline.prefixes)?;
     let created_str = baseline.created.to_rfc3339();
 
-    let row = sqlx::query(
-        "INSERT INTO baselines (label, scope, created, data) VALUES (?, ?, ?, ?)",
-    )
-    .bind(&baseline.label)
-    .bind(&scope_json)
-    .bind(&created_str)
-    .bind(&data_json)
-    .execute(pool)
-    .await?;
+    let row =
+        sqlx::query("INSERT INTO baselines (label, scope, created, data) VALUES (?, ?, ?, ?)")
+            .bind(&baseline.label)
+            .bind(&scope_json)
+            .bind(&created_str)
+            .bind(&data_json)
+            .execute(pool)
+            .await?;
 
     Ok(row.last_insert_rowid())
 }
@@ -63,7 +62,7 @@ pub async fn list_baselines(pool: &SqlitePool) -> Result<Vec<(i64, String, Strin
 }
 
 pub async fn save_delta(pool: &SqlitePool, delta: &Delta, snapshot_id: i64) -> Result<i64> {
-    let data_json   = serde_json::to_string(delta)?;
+    let data_json = serde_json::to_string(delta)?;
     let computed_str = delta.snapshot_time.to_rfc3339();
     let row = sqlx::query(
         "INSERT INTO deltas (baseline_id, snapshot_id, computed_at, data) VALUES (?, ?, ?, ?)",
