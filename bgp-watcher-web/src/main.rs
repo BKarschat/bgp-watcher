@@ -43,7 +43,7 @@ async fn main() -> Result<()> {
         .route("/api/baselines", get(list_baselines).post(create_baseline))
         .route("/api/delta/:baseline_id", get(get_delta))
         .route("/ws", get(ws_handler))
-        .nest_service("/", ServeDir::new("web/static"))
+        .nest_service("/", ServeDir::new("static"))
         .layer(CorsLayer::permissive())
         .with_state(state);
 
