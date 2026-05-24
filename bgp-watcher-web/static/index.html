@@ -300,6 +300,14 @@
     };
 
     const el = (id) => document.getElementById(id);
+    async function apiFetch(path, options = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+      if (!res.ok) throw new Error(`API $(path) -> ${res.status}`);
+      return res.json();
+    }
     const statusColor = (status) => ({active:'var(--color-success)', degraded:'var(--color-yellow)', baseline:'var(--color-blue)', alert:'var(--color-notification)', unmonitored:'#4b5563'})[status] || '#4b5563';
 
     function initTheme(){
@@ -319,6 +327,29 @@
       const response = await fetch('./assets/countries.geojson');
       state.geo = await response.json();
     }
+
+    async function loadApiData() {
+  try {
+    // Länder mit Monitoring-Status
+    const countriesRes = await apiFetch('/api/countries');
+    if (countriesRes.countries && Object.keys(countriesRes.countries).length > 0) {
+      // Echte DB-Daten überschreiben die Demo-Daten
+      state.bundle.countries = countriesRes.countries;
+      el('bundleInfo').textContent = 'Live-Daten aus DB';
+    }
+
+    // Aktive Jobs
+    const jobsRes = await apiFetch('/api/jobs');
+    if (jobsRes.jobs && jobsRes.jobs.length > 0) {
+      state.bundle.jobs = jobsRes.jobs;
+    }
+
+  } catch (err) {
+    // Kein Fehler für den User — Demo-Daten bleiben als Fallback
+    console.warn('API nicht erreichbar, Demo-Daten aktiv:', err.message);
+    el('bundleInfo').textContent = 'Offline-Modus: Demo-Daten';
+  }
+ }
 
     function computeSearchResults(term){
       const q = term.trim().toLowerCase();
@@ -608,7 +639,9 @@
       initTheme();
       await loadGeo();
       attachEvents();
-      rerenderAll();
+      rerenderAll();        //render with demo data -> directly usable
+      await loadApiData();  // load real data
+      rerenderAll();        // render with new data
       selectCountry('DE');
     })();
   </script>
