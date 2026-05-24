@@ -1,7 +1,8 @@
 # BGP Watcher – Standardkonfiguration
 
 [database]
-path = "bgpwatcher.db"
+path = "data/bgpwatcher.db"
+baseline_id = 1
 
 [collector]
 interval_secs = 300      # Abfrageintervall in Sekunden

@@ -1,0 +1,71 @@
+thread 'rustc' panicked at /rustc-dev/4b0c9d76ae7d387229caea55cfa73c280b08b8a7/compiler/rustc_middle/src/verify_ich.rs:82:9:
+Found unstable fingerprints for evaluate_obligation(6a3c2bfb79e142d3-cb545acfb4e77347): Ok(EvaluatedToOk)
+stack backtrace:
+   0:     0x716a13c74f8b - <std[f57786de5e44d5c3]::backtrace::Backtrace>::create
+   1:     0x716a13c74ed5 - <std[f57786de5e44d5c3]::backtrace::Backtrace>::force_capture
+   2:     0x716a12b68ddd - std[f57786de5e44d5c3]::panicking::update_hook::<alloc[2acbb1df22944a22]::boxed::Box<rustc_driver_impl[c547b9fd01dc9d89]::install_ice_hook::{closure#1}>>::{closure#0}
+   3:     0x716a13c87722 - std[f57786de5e44d5c3]::panicking::panic_with_hook
+   4:     0x716a13c69e92 - std[f57786de5e44d5c3]::panicking::panic_handler::{closure#0}
+   5:     0x716a13c5e3b9 - std[f57786de5e44d5c3]::sys::backtrace::__rust_end_short_backtrace::<std[f57786de5e44d5c3]::panicking::panic_handler::{closure#0}, !>
+   6:     0x716a13c6b8fd - __rustc[f9f97a3e67e11773]::rust_begin_unwind
+   7:     0x716a10f15efc - core[abbdc306e95df093]::panicking::panic_fmt
+   8:     0x716a131e19d7 - rustc_middle[52577a0551d48103]::verify_ich::incremental_verify_ich_failed
+   9:     0x716a14cde6d6 - rustc_middle[52577a0551d48103]::verify_ich::incremental_verify_ich::<rustc_middle[52577a0551d48103]::query::erase::ErasedData<[u8; 2usize]>>
+  10:     0x716a15048183 - rustc_query_impl[a7d554ebb7192ad5]::execution::try_execute_query::<rustc_middle[52577a0551d48103]::query::caches::DefaultCache<rustc_type_ir[a34eb9f1d4611149]::canonical::CanonicalQueryInput<rustc_middle[52577a0551d48103]::ty::context::TyCtxt, rustc_middle[52577a0551d48103]::ty::ParamEnvAnd<rustc_middle[52577a0551d48103]::ty::predicate::Predicate>>, rustc_middle[52577a0551d48103]::query::erase::ErasedData<[u8; 2usize]>>, true>
+  11:     0x716a15046cea - rustc_query_impl[a7d554ebb7192ad5]::query_impl::evaluate_obligation::execute_query_incr::__rust_end_short_backtrace
+  12:     0x716a14b258a5 - <rustc_trait_selection[b0c1526e0f96d5c6]::traits::fulfill::FulfillProcessor as rustc_data_structures[68ab1b8c08fbbc9d]::obligation_forest::ObligationProcessor>::process_obligation
+  13:     0x716a14405a58 - <rustc_data_structures[68ab1b8c08fbbc9d]::obligation_forest::ObligationForest<rustc_trait_selection[b0c1526e0f96d5c6]::traits::fulfill::PendingPredicateObligation>>::process_obligations::<rustc_trait_selection[b0c1526e0f96d5c6]::traits::fulfill::FulfillProcessor>
+  14:     0x716a147ae178 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_call
+  15:     0x716a14783d55 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  16:     0x716a14fcc420 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_method_call
+  17:     0x716a14783cef - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  18:     0x716a14fce6ec - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_method_call
+  19:     0x716a14783cef - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  20:     0x716a14fcc420 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_method_call
+  21:     0x716a14783cef - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  22:     0x716a14fcc420 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_method_call
+  23:     0x716a14783cef - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  24:     0x716a14fcc420 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_method_call
+  25:     0x716a14783cef - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  26:     0x716a14fcc420 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_method_call
+  27:     0x716a14783cef - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  28:     0x716a14fcc420 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_method_call
+  29:     0x716a14783cef - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  30:     0x716a1475c782 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_decl
+  31:     0x716a14777c14 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_block
+  32:     0x716a14783d31 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  33:     0x716a147548dc - rustc_hir_typeck[f96f47a0e764ad32]::check::check_fn
+  34:     0x716a14ab5a6b - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_closure
+  35:     0x716a14787ae0 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  36:     0x716a1475c782 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_decl
+  37:     0x716a14777c14 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_block
+  38:     0x716a14783d31 - <rustc_hir_typeck[f96f47a0e764ad32]::fn_ctxt::FnCtxt>::check_expr_with_expectation_and_args
+  39:     0x716a147548dc - rustc_hir_typeck[f96f47a0e764ad32]::check::check_fn
+  40:     0x716a14cfb901 - rustc_hir_typeck[f96f47a0e764ad32]::typeck_with_inspect::{closure#0}
+  41:     0x716a14cf88f0 - rustc_query_impl[a7d554ebb7192ad5]::query_impl::typeck_root::invoke_provider_fn::__rust_begin_short_backtrace
+  42:     0x716a1458d861 - rustc_query_impl[a7d554ebb7192ad5]::execution::try_execute_query::<rustc_data_structures[68ab1b8c08fbbc9d]::vec_cache::VecCache<rustc_span[e0a2981b5ebae9df]::def_id::LocalDefId, rustc_middle[52577a0551d48103]::query::erase::ErasedData<[u8; 8usize]>, rustc_middle[52577a0551d48103]::dep_graph::graph::DepNodeIndex>, true>
+  43:     0x716a1458caf2 - rustc_query_impl[a7d554ebb7192ad5]::query_impl::typeck_root::execute_query_incr::__rust_end_short_backtrace
+  44:     0x716a146c5aee - <rustc_middle[52577a0551d48103]::ty::context::TyCtxt>::par_hir_body_owners::<rustc_hir_analysis[2d841e6559b822ee]::check_crate::{closure#1}>::{closure#0}
+  45:     0x716a146c54de - rustc_hir_analysis[2d841e6559b822ee]::check_crate
+  46:     0x716a146c0c61 - rustc_interface[675f963a1fc41048]::passes::analysis
+  47:     0x716a1559cf72 - rustc_query_impl[a7d554ebb7192ad5]::execution::try_execute_query::<rustc_middle[52577a0551d48103]::query::caches::SingleCache<rustc_middle[52577a0551d48103]::query::erase::ErasedData<[u8; 0usize]>>, true>
+  48:     0x716a1559c92a - rustc_query_impl[a7d554ebb7192ad5]::query_impl::analysis::execute_query_incr::__rust_end_short_backtrace
+  49:     0x716a155a8ccd - rustc_interface[675f963a1fc41048]::interface::run_compiler::<(), rustc_driver_impl[c547b9fd01dc9d89]::run_compiler::{closure#0}>::{closure#1}
+  50:     0x716a155456be - std[f57786de5e44d5c3]::sys::backtrace::__rust_begin_short_backtrace::<rustc_interface[675f963a1fc41048]::util::run_in_thread_with_globals<rustc_interface[675f963a1fc41048]::util::run_in_thread_pool_with_globals<rustc_interface[675f963a1fc41048]::interface::run_compiler<(), rustc_driver_impl[c547b9fd01dc9d89]::run_compiler::{closure#0}>::{closure#1}, ()>::{closure#0}, ()>::{closure#0}::{closure#0}, ()>
+  51:     0x716a15545dad - <std[f57786de5e44d5c3]::thread::lifecycle::spawn_unchecked<rustc_interface[675f963a1fc41048]::util::run_in_thread_with_globals<rustc_interface[675f963a1fc41048]::util::run_in_thread_pool_with_globals<rustc_interface[675f963a1fc41048]::interface::run_compiler<(), rustc_driver_impl[c547b9fd01dc9d89]::run_compiler::{closure#0}>::{closure#1}, ()>::{closure#0}, ()>::{closure#0}::{closure#0}, ()>::{closure#1} as core[abbdc306e95df093]::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+  52:     0x716a15546bac - <std[f57786de5e44d5c3]::sys::thread::unix::Thread>::new::thread_start
+  53:     0x716a0ec9caa4 - start_thread
+                               at ./nptl/pthread_create.c:447:8
+  54:     0x716a0ed29c6c - clone3
+                               at ./misc/../sysdeps/unix/sysv/linux/x86_64/clone3.S:78:0
+  55:                0x0 - <unknown>
+
+
+rustc version: 1.97.0-nightly (4b0c9d76a 2026-05-10)
+platform: x86_64-unknown-linux-gnu
+
+query stack during panic:
+#0 [evaluate_obligation] evaluating trait selection obligation `core::option::Option<sqlx_core::pool::Pool<sqlx_sqlite::database::Sqlite>>: core::marker::Sync`
+#1 [typeck_root] type-checking `main`
+#2 [analysis] running analysis passes on crate `bgpw_web`
+end of query stack

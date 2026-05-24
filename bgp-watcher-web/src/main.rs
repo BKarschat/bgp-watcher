@@ -14,9 +14,8 @@ use axum::{
     routing::get,
     Router,
 };
-use bgp_watcher_core::{bgp, db, models::Scope};
+use bgp_watcher_core::{bgp, config::load_config, db, models::Scope};
 use serde::Deserialize;
-use sqlx::sqlite::SqlitePoolOptions;
 use std::{net::SocketAddr, sync::Arc};
 use tower_http::cors::CorsLayer;
 use tower_http::services::ServeDir;
@@ -34,12 +33,8 @@ async fn main() -> Result<()> {
         .with_env_filter(EnvFilter::from_default_env().add_directive("bgpw_web=info".parse()?))
         .init();
 
-    let db_path = std::env::var("BGPW_DB").unwrap_or("bgpwatcher.db".to_string());
-    let pool = SqlitePoolOptions::new()
-        .connect(&format!("sqlite:{}", db_path))
-        .await?;
-    db::init(&pool).await?;
-
+    let config = load_config();
+    let pool = bgp_watcher_core::db::create_pool(&config.database.path).await?;
     let state = AppState {
         pool: Arc::new(pool),
     };
@@ -62,8 +57,8 @@ async fn main() -> Result<()> {
 async fn list_baselines(State(s): State<AppState>) -> impl IntoResponse {
     match db::list_baselines(&s.pool).await {
         Ok(rows) => {
-            let json: Vec<_> = rows.iter().map(|(id, label, created)| {
-                serde_json::json!({ "id": id, "label": label, "created": created })
+            let json: Vec<_> = rows.iter().map(|(id, label, created, scope)| {
+                serde_json::json!({ "id": id, "label": label, "created": created, "scope": scope })
             }).collect();
             Json(serde_json::json!({ "baselines": json })).into_response()
         }
